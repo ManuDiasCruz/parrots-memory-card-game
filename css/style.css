@@ -24,9 +24,10 @@ h1 {
     max-width: 960px;
     margin: 0 auto 24px;
     color: var(--color-black);
-    font-size: clamp(36px, 9vw, 56px);
+    font-size: clamp(30px, 7vw, 56px);
     letter-spacing: -0.004em;
     line-height: 1.05;
+    overflow-wrap: break-word;
 }
 
 nav {
@@ -128,14 +129,19 @@ img {
     font-size: clamp(20px, 6vw, 32px);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
     body {
         padding: 24px 12px;
+    }
+
+    h1 {
+        max-width: 360px;
     }
 
     nav {
         margin-bottom: 24px;
         padding: 12px;
+        gap: 8px 18px;
     }
 
     .cartas {
@@ -146,6 +152,17 @@ img {
     .carta {
         width: 112px;
         height: 140px;
+    }
+}
+
+@media (max-width: 360px) {
+    h1 {
+        max-width: 280px;
+        font-size: 28px;
+    }
+
+    nav {
+        flex-direction: column;
     }
 }
 
