@@ -79,6 +79,11 @@ main {
     perspective: 800px;
 }
 
+.carta.selecionada,
+.carta.encontrada {
+    cursor: default;
+}
+
 .face {
     inset: 0;
     width: 100%;
