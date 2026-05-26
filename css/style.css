@@ -1,37 +1,55 @@
+:root{
+    --white: #ffffff;
+    --light-green: #a7e9af;
+    --light-green-soft: #d7f5db;
+    --light-green-border: #8fd99a;
+    --black: #000000;
+    --shadow: rgba(0, 0, 0, .15);
+}
+
+*{
+    box-sizing: border-box;
+}
+
 body{
-    background: #EEF9BF;
-    margin: 0 auto;
+    background: var(--white);
+    margin: 0;
+    padding: 0 16px 48px;
     font-family: "Roboto", sans-serif;
     font-style: normal;
     font-weight: bold;
     text-align: center;
-    color: #75B79E;    
+    color: var(--black);
 }
 
 h1{
-    font-size: 56px;
+    font-size: clamp(32px, 7vw, 56px);
     letter-spacing: -0.004em;
-    margin-top: 40px;
-    margin-bottom: 25px;
+    margin: 32px 0 24px;
 }
 
 nav{
-    margin-bottom: 30px;
+    margin: 0 auto 30px;
+    max-width: 640px;
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
     align-items: center;
-    justify-content: space-around;
+    justify-content: center;
 }
 
 p{
-    font-size: 20px;
+    font-size: clamp(16px, 4vw, 20px);
+    margin: 4px 0;
 }
 
-span{    
-    color: gray;
+span{
+    color: var(--black);
 }
 
 main{
-    margin: auto 116px;
+    margin: 0 auto;
+    max-width: 1000px;
 }
 
 .cartas{
@@ -39,39 +57,41 @@ main{
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: clamp(12px, 3vw, 28px);
 }
 
 .carta{
-    width: 117px;
-    height: 146px;
-    margin-left: 34px;
-    margin-bottom: 34px;
-    
-    background: #A7E9AF;
-    border: 1px solid #99CEA8;
+    width: clamp(78px, 22vw, 117px);
+    height: clamp(98px, 27.5vw, 146px);
+
+    background: var(--light-green);
+    border: 1px solid var(--light-green-border);
     box-sizing: border-box;
-    border-radius: 5px;
-    box-shadow: 1px 1px 1px rgba(0,0,0,.3);
+    border-radius: 8px;
+    box-shadow: 1px 1px 4px var(--shadow);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    cursor: pointer;
 }
 
 .face{
-    background-color: #A7E9AF;
-    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+    background-color: var(--light-green);
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: absolute;
     backface-visibility: hidden;
     transition: all .5s;
-    transform-style: preserve-3d;   
+    transform-style: preserve-3d;
 }
 
 .verso{
-    transform: rotateY(180deg);    
+    transform: rotateY(180deg);
 }
 
 .face-verso-virada {
@@ -82,27 +102,22 @@ main{
     transform: rotateY(-180deg);
 }
 
-
 img{
-    width: 100px;
-    height: 100px;
+    width: 72%;
+    height: auto;
+    max-width: 100px;
+    object-fit: contain;
 }
 
-@media (max-width: 335px) {
-    h1{
-        font-size: 36px;
-    }
+.fim-jogo{
+    margin-top: 24px;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--black);
+}
 
-    main{
-        margin: auto 0px;
-    }
-
-    .cartas{
-        display: flex;
+@media (max-width: 480px) {
+    nav{
         flex-direction: column;
-    }
-
-    .carta{
-        margin: 34px auto;
+        gap: 4px;
     }
 }
