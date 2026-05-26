@@ -31,6 +31,7 @@ http://127.0.0.1:8000/?cards=8
 - Standardized card sizing, borders, rounded corners, and card face dimensions so the flip animation remains aligned.
 - Replaced the clock emoji label with a text label to keep the UI color system consistent.
 - Added small game-flow safeguards so already selected or matched cards cannot be clicked again as a valid move.
+- Reset and stop the timer cleanly when the game ends or starts again.
 
 ## Known Limitations
 

@@ -74,8 +74,9 @@ function limparVariaveis(){
 
     contador = 0;
 
-    intervalo = null;
+    pararContagem();
     timer = 0;
+    atualizarRelogio();
 
     let elemento = document.querySelector(".cartas");
     elemento.innerHTML ="";
@@ -195,12 +196,14 @@ function validarPar(){
         segundaCarta = null;
         qtdadeParesAbertos += 1;
         if(qtdadeParesAbertos == (numCartas/2)){
+            pararContagem();
             alert("Você ganhou em " + qtdadeJogadas + " jogadas!");
             let novoJogo = prompt("Quer começar um novo jogo (sim/não)?");
             if (novoJogo == "sim"){
                 limparVariaveis();
                 numCartas = parseInt(prompt(textoPromptQtdadeCartas), 10);
                 iniciarJogo();
+                reiniciarContagem();
             }else{
                 limparVariaveis();
                 qtdadeJogadas = 0;
@@ -237,10 +240,27 @@ const relogio = document.querySelector(".relogio");
 let intervalo = null;
 let timer = 0;
 
-function aumentarContagem(){    
+function atualizarRelogio(){
     relogio.innerHTML = " " + timer + " segundos";
+}
+
+function aumentarContagem(){
+    atualizarRelogio();
     timer+=1;
 }
 
-aumentarContagem();
-intervalo = setInterval(aumentarContagem, 1000);
+function pararContagem(){
+    if(intervalo !== null){
+        clearInterval(intervalo);
+        intervalo = null;
+    }
+}
+
+function reiniciarContagem(){
+    pararContagem();
+    timer = 0;
+    aumentarContagem();
+    intervalo = setInterval(aumentarContagem, 1000);
+}
+
+reiniciarContagem();
