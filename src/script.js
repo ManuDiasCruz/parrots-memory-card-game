@@ -242,4 +242,5 @@ function aumentarContagem(){
     timer+=1;
 }
 
+aumentarContagem();
 intervalo = setInterval(aumentarContagem, 1000);
