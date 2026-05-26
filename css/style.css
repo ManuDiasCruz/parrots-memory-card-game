@@ -24,8 +24,8 @@ h1 {
     max-width: 960px;
     margin: 0 auto 24px;
     color: var(--color-black);
-    font-size: clamp(30px, 7vw, 56px);
-    letter-spacing: -0.004em;
+    font-size: 56px;
+    letter-spacing: 0;
     line-height: 1.05;
     overflow-wrap: break-word;
 }
@@ -41,13 +41,13 @@ nav {
     flex-wrap: wrap;
     background: var(--color-white);
     border: 2px solid var(--color-black);
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 p {
     margin: 0;
     color: var(--color-black);
-    font-size: clamp(16px, 4vw, 20px);
+    font-size: 20px;
 }
 
 span {
@@ -71,7 +71,7 @@ main {
     height: 146px;
     background: var(--color-white);
     border: 2px solid var(--color-black);
-    border-radius: 12px;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -91,7 +91,7 @@ main {
     height: 100%;
     padding: 8px;
     background-color: var(--color-white);
-    border-radius: 10px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,7 +126,7 @@ img {
 .fim-jogo {
     margin-top: 24px;
     color: var(--color-black);
-    font-size: clamp(20px, 6vw, 32px);
+    font-size: 32px;
 }
 
 @media (max-width: 600px) {
@@ -135,13 +135,21 @@ img {
     }
 
     h1 {
-        max-width: 360px;
+        max-width: 290px;
+        margin-bottom: 18px;
+        font-size: 34px;
+        line-height: 1.08;
     }
 
     nav {
         margin-bottom: 24px;
         padding: 12px;
         gap: 8px 18px;
+        flex-direction: column;
+    }
+
+    p {
+        font-size: 18px;
     }
 
     .cartas {
@@ -153,16 +161,28 @@ img {
         width: 112px;
         height: 140px;
     }
+
+    .fim-jogo {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        max-width: 280px;
+        font-size: 30px;
+    }
+
 }
 
 @media (max-width: 360px) {
     h1 {
-        max-width: 280px;
+        max-width: 240px;
         font-size: 28px;
     }
 
-    nav {
-        flex-direction: column;
+    p {
+        font-size: 16px;
     }
 }
 
