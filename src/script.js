@@ -30,18 +30,19 @@ let clicouDuasCartas = false;
 
 let contador = 0;
 
-// Prende o usuário até digitar um número de cartas dentro das restrições do jogo
-// (entre 4 e 14 cartas, sendo um número par)
-let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
-
-// Chamada a função iniciarJogo() para iniciar o jogo
-iniciarJogo();
+// Aceita a quantidade pela URL para testes/previews e usa o prompt no jogo normal.
+// O valor precisa ser um número par entre 4 e 14.
+const valorUrl = parseInt(new URLSearchParams(window.location.search).get("cards"));
+let numCartas = quantidadeValida(valorUrl)
+    ? valorUrl
+    : parseInt(prompt("Com quantas cartas você quer jogar?"));
 
 // Função usada para iniciar um novo jogo
 function iniciarJogo(){
     validarQtdadecartas();
     geraCartasAleatorias();
     montarJogo();
+    iniciarTemporizador();
 }
 
 // Função usada para limpar as variáveis globais
@@ -61,6 +62,7 @@ function limparVariaveis(){
 
     let elemento = document.querySelector(".cartas");
     elemento.innerHTML ="";
+    document.querySelector(".fim-jogo").innerHTML = "";
     // // Outra maneira de limpar a div cuja class é .cartas é usando os seus filhos e chamando o parentNode
     // let elemento = document.querySelectorAll(".carta");
 
@@ -70,12 +72,15 @@ function limparVariaveis(){
 
 }
 
+function quantidadeValida(quantidade) {
+    return Number.isInteger(quantidade) && quantidade >= 4 && quantidade <= 14 && quantidade % 2 === 0;
+}
+
 // Função usada para validar a quantidade de cartas
 // O jogo só funcionará com número de cartas pares entre, 4 e 14 inclusos
 function validarQtdadecartas(){
-    while ((numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
-        numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas vocês quer jogar?"));
-        print((numCartas<4)||(numCartas>14)||((numCartas%2)!=0));
+    while (!quantidadeValida(numCartas)){
+        numCartas = parseInt(prompt("Você deve digitar uma quantidade par de cartas entre 4 e 14.\nCom quantas cartas você quer jogar?"));
     }
 }
 
@@ -112,16 +117,17 @@ function geraCartasAleatorias(){
 }
 
 // Função para criar a div que será renderizada na tela com as imagesn da carta 
-function renderizarCarta(caminhoImg){
+function renderizarCarta(carta, indice){
     const div = `
-    <div class="carta" data-identifier="card" onclick="selecionarCarta(this)">
+    <button class="carta" type="button" data-identifier="card" data-carta-id="${carta.id}"
+        aria-label="Carta ${indice + 1} de ${numCartas}" onclick="selecionarCarta(this)">
         <div class="frente face" data-identifier="back-face">
-            <img src="img/front.png" alt="">
+            <img src="img/front.png" alt="" draggable="false">
         </div>
         <div class="verso face" data-identifier="front-face">
-            <img src=${caminhoImg} alt="">
+            <img src="${carta.nome}" alt="Papagaio" draggable="false">
         </div>
-    </div>
+    </button>
     `;
     return div;
     
@@ -140,7 +146,7 @@ function atualizarQtdadeJogadas(){
 
 // Função usada para tratar o clique nas cartas
 function selecionarCarta(cartaClicada) {
-    if(clicouDuasCartas == false){
+    if(clicouDuasCartas === false && !cartaClicada.disabled && cartaClicada !== primeiraCarta){
         if(primeiraCarta === null) {
             primeiraCarta = cartaClicada;
             qtdadeJogadas+=1;
@@ -163,11 +169,14 @@ function selecionarCarta(cartaClicada) {
 // Função usada para validar se o par de cartas selecionadas são iguais ou não
 // bem como para encerra o jogo
 function validarPar(){
-    if (primeiraCarta.isEqualNode(segundaCarta)){
+    if (primeiraCarta.dataset.cartaId === segundaCarta.dataset.cartaId){
+        primeiraCarta.disabled = true;
+        segundaCarta.disabled = true;
         primeiraCarta = null;
         segundaCarta = null;
         qtdadeParesAbertos += 1;
         if(qtdadeParesAbertos == (numCartas/2)){
+            clearInterval(intervalo);
             alert("Você ganhou em " + qtdadeJogadas + " jogadas!");
             let novoJogo = prompt("Quer começar um novo jogo (sim/não)?");
             if (novoJogo == "sim"){
@@ -197,7 +206,7 @@ function montarJogo(){
     let elemento = document.querySelector(".cartas");
     for (let i=0; i<numCartas; i++){
         const carta = cartasEmJogo[i];
-        const aux = renderizarCarta(carta.nome);
+        const aux = renderizarCarta(carta, i);
         elemento.innerHTML += aux;
     }
 }
@@ -213,5 +222,10 @@ function aumentarContagem(){
     timer+=1;
 }
 
-intervalo = setInterval(aumentarContagem, 1000);
-console.log(intervalo);
+function iniciarTemporizador() {
+    clearInterval(intervalo);
+    aumentarContagem();
+    intervalo = setInterval(aumentarContagem, 1000);
+}
+
+iniciarJogo();
