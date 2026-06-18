@@ -1,66 +1,109 @@
+:root {
+    --cor-branca: #ffffff;
+    --cor-verde-claro: #a7e9af;
+    --cor-preta: #000000;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body{
-    background: #EEF9BF;
-    margin: 0 auto;
+    min-width: 280px;
+    min-height: 100vh;
+    background: var(--cor-branca);
+    margin: 0;
     font-family: "Roboto", sans-serif;
     font-style: normal;
     font-weight: bold;
     text-align: center;
-    color: #75B79E;    
+    color: var(--cor-preta);
+}
+
+.cabecalho {
+    width: 100%;
 }
 
 h1{
-    font-size: 56px;
+    padding: 0 16px;
+    font-size: clamp(36px, 6vw, 56px);
+    line-height: 1.05;
     letter-spacing: -0.004em;
-    margin-top: 40px;
-    margin-bottom: 25px;
+    margin: 40px 0 25px;
 }
 
-nav{
-    margin-bottom: 30px;
+.painel{
+    width: min(calc(100% - 32px), 580px);
+    margin: 0 auto 34px;
+    padding: 12px 20px;
     display: flex;
     align-items: center;
-    justify-content: space-around;
+    justify-content: space-between;
+    gap: 24px;
+    background: var(--cor-verde-claro);
+    border: 2px solid var(--cor-preta);
+    border-radius: 12px;
 }
 
-p{
+.painel p{
+    margin: 0;
     font-size: 20px;
 }
 
-span{    
-    color: gray;
+.painel strong {
+    display: block;
+    margin-top: 3px;
+    color: var(--cor-preta);
+    font-size: 16px;
 }
 
-main{
-    margin: auto 116px;
+.jogo{
+    width: 100%;
+    padding: 0 24px 40px;
 }
 
 .cartas{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    width: min(100%, 980px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 117px);
     justify-content: center;
+    gap: 24px;
 }
 
 .carta{
     width: 117px;
     height: 146px;
-    margin-left: 34px;
-    margin-bottom: 34px;
-    
-    background: #A7E9AF;
-    border: 1px solid #99CEA8;
-    box-sizing: border-box;
-    border-radius: 5px;
-    box-shadow: 1px 1px 1px rgba(0,0,0,.3);
+    padding: 0;
+    appearance: none;
+    background: var(--cor-verde-claro);
+    border: 2px solid var(--cor-preta);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--cor-preta);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.carta:focus-visible {
+    outline: 4px solid var(--cor-preta);
+    outline-offset: 4px;
+}
+
+.carta:disabled {
+    color: inherit;
+    cursor: default;
+    opacity: 1;
 }
 
 .face{
-    background-color: #A7E9AF;
-    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+    background-color: var(--cor-verde-claro);
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -86,23 +129,66 @@ main{
 img{
     width: 100px;
     height: 100px;
+    object-fit: contain;
 }
 
-@media (max-width: 335px) {
+@media (max-width: 600px) {
     h1{
-        font-size: 36px;
+        margin: 26px 0 20px;
     }
 
-    main{
-        margin: auto 0px;
+    .painel {
+        margin-bottom: 24px;
+        padding: 10px 16px;
+        gap: 12px;
     }
 
-    .cartas{
-        display: flex;
+    .painel p {
+        font-size: 17px;
+    }
+
+    .painel strong {
+        font-size: 14px;
+    }
+
+    .jogo {
+        padding-inline: 16px;
+    }
+
+    .cartas {
+        grid-template-columns: repeat(2, 110px);
+        gap: 16px;
+    }
+
+    .carta {
+        width: 110px;
+        height: 137px;
+    }
+
+    .carta img {
+        width: 88px;
+        height: 88px;
+    }
+}
+
+@media (max-width: 320px) {
+    .painel {
         flex-direction: column;
+        gap: 8px;
     }
 
-    .carta{
-        margin: 34px auto;
+    .painel p,
+    .painel strong {
+        display: inline;
+    }
+
+    .cartas {
+        grid-template-columns: repeat(2, 104px);
+        gap: 12px;
+    }
+
+    .carta {
+        width: 104px;
+        height: 130px;
     }
 }
