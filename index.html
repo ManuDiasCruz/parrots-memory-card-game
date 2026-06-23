@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#a7e9af">
+    <meta name="description" content="Jogo da memória com papagaios — versão responsiva, otimizada para celular.">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,23 +15,51 @@
         rel="stylesheet">
 
     <!-- CSS imports -->
-    <link rel="stylesheet" href="css\style.css">
+    <link rel="stylesheet" href="css/style.css">
 
     <!-- Page title -->
     <title>🦜 Parrot Card Game 🦜</title>
 </head>
 <body>
-    <h1>PARROT CARD GAME</h1>
-    <nav>
-        <p>Jogadas: <span class="qtdade-jogadas"></span></p>
-        <p>🕗<span class="relogio"></span></p>
+    <header>
+        <h1>🦜 Parrot Card Game</h1>
+    </header>
+
+    <nav aria-label="Placar do jogo">
+        <p class="placar">Jogadas: <span class="qtdade-jogadas">0</span></p>
+        <button type="button" class="btn-reiniciar" hidden>↺ Reiniciar</button>
+        <p class="placar">🕗 <span class="relogio">0 segundos</span></p>
     </nav>
+
     <main>
-        <div class="cartas">
-        </div>
-        <div class="fim-jogo"></div>       
+        <div class="cartas" aria-live="polite"></div>
     </main>
+
+    <!-- Tela inicial: escolha da quantidade de cartas (substitui o prompt nativo) -->
+    <div class="overlay inicio" id="tela-inicial">
+        <div class="painel">
+            <h2>Quantas cartas?</h2>
+            <p class="subtitulo">Escolha um número par de cartas para começar a jogar.</p>
+            <div class="opcoes-cartas">
+                <button type="button" class="btn-opcao" data-cartas="4">4</button>
+                <button type="button" class="btn-opcao" data-cartas="6">6</button>
+                <button type="button" class="btn-opcao" data-cartas="8">8</button>
+                <button type="button" class="btn-opcao" data-cartas="10">10</button>
+                <button type="button" class="btn-opcao" data-cartas="12">12</button>
+                <button type="button" class="btn-opcao" data-cartas="14">14</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de vitória (substitui o alert nativo) -->
+    <div class="overlay vitoria" id="tela-vitoria" hidden>
+        <div class="painel">
+            <h2>🎉 Você ganhou!</h2>
+            <p class="resultado"></p>
+            <button type="button" class="btn-principal" id="btn-jogar-novamente">Jogar novamente</button>
+        </div>
+    </div>
+
     <script src="src/script.js"></script>
-    
 </body>
 </html>
