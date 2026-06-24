@@ -9,9 +9,14 @@
     --black: #000000;
 }
 
+*{
+    box-sizing: border-box;
+}
+
 body{
     background: var(--white);
-    margin: 0 auto;
+    margin: 0;
+    padding: 0 16px 40px;
     font-family: "Roboto", sans-serif;
     font-style: normal;
     font-weight: bold;
@@ -20,21 +25,24 @@ body{
 }
 
 h1{
-    font-size: 56px;
+    /* Fluid type so the title scales smoothly between phones and desktop */
+    font-size: clamp(28px, 7vw, 56px);
     letter-spacing: -0.004em;
-    margin-top: 40px;
-    margin-bottom: 25px;
+    margin: clamp(20px, 5vw, 40px) 0 clamp(16px, 3vw, 25px);
 }
 
 nav{
-    margin-bottom: 30px;
+    margin: 0 auto 30px;
+    max-width: 480px;
     display: flex;
     align-items: center;
     justify-content: space-around;
+    gap: 16px;
+    flex-wrap: wrap;
 }
 
 p{
-    font-size: 20px;
+    font-size: clamp(16px, 4vw, 20px);
 }
 
 span{
@@ -42,7 +50,8 @@ span{
 }
 
 main{
-    margin: auto 116px;
+    margin: 0 auto;
+    max-width: 900px;
 }
 
 .cartas{
@@ -50,14 +59,15 @@ main{
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    /* gap-based spacing wraps cleanly on any width without leftover margins */
+    gap: clamp(10px, 3vw, 30px);
 }
 
 .carta{
-    width: 117px;
-    height: 146px;
-    margin-left: 34px;
-    margin-bottom: 34px;
-    
+    /* Fluid card size: shrinks on phones, capped at the original 117x146 */
+    width: clamp(74px, 20vw, 117px);
+    height: clamp(92px, 25vw, 146px);
+
     background: var(--light-green);
     border: 1px solid var(--light-green-border);
     box-sizing: border-box;
@@ -67,18 +77,23 @@ main{
     align-items: center;
     justify-content: center;
     position: relative;
+    cursor: pointer;
 }
 
 .face{
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
     background-color: var(--light-green);
-    border-radius: 10px;
+    border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: absolute;
     backface-visibility: hidden;
-    transition: all .5s;
-    transform-style: preserve-3d;   
+    transition: transform .5s;
+    transform-style: preserve-3d;
 }
 
 .verso{
@@ -94,26 +109,10 @@ main{
 }
 
 
-img{
-    width: 100px;
-    height: 100px;
-}
-
-@media (max-width: 335px) {
-    h1{
-        font-size: 36px;
-    }
-
-    main{
-        margin: auto 0px;
-    }
-
-    .cartas{
-        display: flex;
-        flex-direction: column;
-    }
-
-    .carta{
-        margin: 34px auto;
-    }
+.carta img{
+    /* Image scales with the card instead of a fixed 100px box */
+    width: 78%;
+    height: auto;
+    max-width: 100px;
+    pointer-events: none;
 }
