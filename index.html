@@ -1,35 +1,70 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Fonts -->
+    <meta name="description" content="Um jogo da memória leve e responsivo com os papagaios mais animados da internet.">
+    <title>Parrot Card Game</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@100;200;300;400;500;600;700&family=Roboto:wght@100;300;400;500;700&display=swap"
-        rel="stylesheet">
-
-    <!-- CSS imports -->
-    <link rel="stylesheet" href="css\style.css">
-
-    <!-- Page title -->
-    <title>🦜 Parrot Card Game 🦜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <h1>PARROT CARD GAME</h1>
-    <nav>
-        <p>Jogadas: <span class="qtdade-jogadas"></span></p>
-        <p>🕗<span class="relogio"></span></p>
-    </nav>
-    <main>
-        <div class="cartas">
-        </div>
-        <div class="fim-jogo"></div>       
-    </main>
+    <div class="app-shell">
+        <header class="hero">
+            <p class="eyebrow">Jogo da memória</p>
+            <h1>Parrot Card Game</h1>
+            <p class="intro">Encontre todos os pares de papagaios no menor número de jogadas.</p>
+        </header>
+
+        <main class="game-panel" aria-label="Parrot Card Game">
+            <section class="game-toolbar" aria-label="Controles da partida">
+                <form class="game-setup" id="game-setup">
+                    <label for="card-count">Número de cartas</label>
+                    <div class="setup-actions">
+                        <select id="card-count" name="card-count" aria-label="Número de cartas">
+                            <option value="4">4</option>
+                            <option value="6">6</option>
+                            <option value="8">8</option>
+                            <option value="10">10</option>
+                            <option value="12" selected>12</option>
+                            <option value="14">14</option>
+                        </select>
+                        <button class="primary-action" type="submit">Nova partida</button>
+                    </div>
+                </form>
+
+                <dl class="scoreboard" aria-label="Placar da partida">
+                    <div class="score-item">
+                        <dt>Jogadas</dt>
+                        <dd class="move-count">0</dd>
+                    </div>
+                    <div class="score-item">
+                        <dt>Tempo</dt>
+                        <dd><span class="timer">0</span>s</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <p class="game-status" id="game-status" aria-live="polite">A partida começou. Encontre os 6 pares!</p>
+            <section class="cards" id="cards" aria-label="Cartas do jogo"></section>
+
+            <section class="game-complete" id="game-complete" aria-live="assertive" hidden>
+                <span class="complete-icon" aria-hidden="true">✓</span>
+                <div>
+                    <h2>Você encontrou todos os pares!</h2>
+                    <p class="final-score"></p>
+                </div>
+                <button class="primary-action play-again" type="button">Jogar novamente</button>
+            </section>
+        </main>
+
+        <footer>
+            <p>Vire duas cartas por vez e encontre os pares correspondentes.</p>
+        </footer>
+    </div>
+
     <script src="src/script.js"></script>
-    
 </body>
 </html>
