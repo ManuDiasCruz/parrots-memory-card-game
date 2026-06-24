@@ -1,0 +1,6 @@
+# Local tooling / editor / OS files (not part of the game)
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
