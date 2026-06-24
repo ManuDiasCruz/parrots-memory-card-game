@@ -13,7 +13,7 @@
         rel="stylesheet">
 
     <!-- CSS imports -->
-    <link rel="stylesheet" href="css\style.css">
+    <link rel="stylesheet" href="css/style.css">
 
     <!-- Page title -->
     <title>🦜 Parrot Card Game 🦜</title>
@@ -21,15 +21,44 @@
 <body>
     <h1>PARROT CARD GAME</h1>
     <nav>
-        <p>Jogadas: <span class="qtdade-jogadas"></span></p>
-        <p>🕗<span class="relogio"></span></p>
+        <p>Jogadas: <span class="qtdade-jogadas">0</span></p>
+        <p>🕗 <span class="relogio">0 segundos</span></p>
     </nav>
     <main>
-        <div class="cartas">
-        </div>
-        <div class="fim-jogo"></div>       
+        <div class="cartas"></div>
     </main>
+
+    <!-- Start screen: choose how many cards to play with (replaces the
+         old blocking window.prompt()). -->
+    <div class="overlay" id="overlay-inicio">
+        <div class="modal">
+            <h2>🦜 Parrot Card Game</h2>
+            <p>Com quantas cartas você quer jogar?</p>
+            <p class="ajuda">Escolha um número par entre 4 e 14.</p>
+            <div class="opcoes-cartas">
+                <button class="btn" type="button" data-cartas="4">4</button>
+                <button class="btn" type="button" data-cartas="6">6</button>
+                <button class="btn" type="button" data-cartas="8">8</button>
+                <button class="btn" type="button" data-cartas="10">10</button>
+                <button class="btn" type="button" data-cartas="12">12</button>
+                <button class="btn" type="button" data-cartas="14">14</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End screen: shown when the player wins (replaces alert()/prompt()). -->
+    <div class="overlay" id="overlay-fim" hidden>
+        <div class="modal">
+            <h2>🎉 Você ganhou!</h2>
+            <p>Você completou o jogo em
+                <span class="fim-jogadas"></span> jogadas e
+                <span class="fim-tempo"></span> segundos.</p>
+            <button class="btn btn-largo" type="button" id="btn-jogar-novamente">
+                Jogar novamente
+            </button>
+        </div>
+    </div>
+
     <script src="src/script.js"></script>
-    
 </body>
 </html>
