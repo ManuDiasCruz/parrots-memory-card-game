@@ -1,217 +1,172 @@
-// Criação das cartas como objeto
-const carta0 = {nome: "img/bobrossparrot.gif", id: 0}
-const carta1 = {nome: "img/explodyparrot.gif", id: 1}
-const carta2 = {nome: "img/fiestaparrot.gif", id: 2}
-const carta3 = {nome: "img/metalparrot.gif", id: 3}
-const carta4 = {nome: "img/revertitparrot.gif", id: 4}
-const carta5 = {nome: "img/tripletsparrot.gif", id: 5}
-const carta6 = {nome: "img/unicornparrot.gif", id: 6}
+const parrots = [
+    { id: "bobross", image: "img/bobrossparrot.gif", label: "Papagaio Bob Ross" },
+    { id: "explody", image: "img/explodyparrot.gif", label: "Papagaio explosivo" },
+    { id: "fiesta", image: "img/fiestaparrot.gif", label: "Papagaio dançarino" },
+    { id: "metal", image: "img/metalparrot.gif", label: "Papagaio metaleiro" },
+    { id: "revertit", image: "img/revertitparrot.gif", label: "Papagaio giratório" },
+    { id: "triplets", image: "img/tripletsparrot.gif", label: "Papagaios trigêmeos" },
+    { id: "unicorn", image: "img/unicornparrot.gif", label: "Papagaio unicórnio" }
+];
 
-// Criação de um array com todos os objetos cartas
-const cartas = []
-cartas.push(carta0);
-cartas.push(carta1);
-cartas.push(carta2);
-cartas.push(carta3);
-cartas.push(carta4);
-cartas.push(carta5);
-cartas.push(carta6);
+const gameForm = document.querySelector("#game-form");
+const cardCountSelect = document.querySelector("#card-count");
+const board = document.querySelector(".cartas");
+const movesElement = document.querySelector(".qtdade-jogadas");
+const clockElement = document.querySelector(".relogio");
+const statusElement = document.querySelector(".game-status");
+const endGameElement = document.querySelector(".fim-jogo");
+const finalScoreElement = document.querySelector(".final-score");
+const playAgainButton = document.querySelector(".play-again");
 
-// Vetor para guardar as cartas que estão em jogo
-let cartasEmJogo = [];
+let firstCard = null;
+let secondCard = null;
+let isBoardLocked = false;
+let moves = 0;
+let matchedPairs = 0;
+let elapsedSeconds = 0;
+let timerId = null;
 
-// variáveis globais usadas para auxilixar o controle do jogo
-let primeiraCarta = null;
-let segundaCarta = null;
+function shuffle(items) {
+    const shuffledItems = [...items];
 
-let qtdadeJogadas = 0;
-let qtdadeParesAbertos = 0;
-let clicouDuasCartas = false;
-
-let contador = 0;
-
-// Prende o usuário até digitar um número de cartas dentro das restrições do jogo
-// (entre 4 e 14 cartas, sendo um número par)
-let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
-
-// Chamada a função iniciarJogo() para iniciar o jogo
-iniciarJogo();
-
-// Função usada para iniciar um novo jogo
-function iniciarJogo(){
-    validarQtdadecartas();
-    geraCartasAleatorias();
-    montarJogo();
-}
-
-// Função usada para limpar as variáveis globais
-function limparVariaveis(){
-    cartasEmJogo = [];
-    primeiraCarta = null;
-    segundaCarta = null;
-
-    qtdadeJogadas = 0;
-    qtdadeParesAbertos = 0;
-    clicouDuasCartas = false;
-
-    contador = 0;
-
-    intervalo = null;
-    timer = 0;
-
-    let elemento = document.querySelector(".cartas");
-    elemento.innerHTML ="";
-    // // Outra maneira de limpar a div cuja class é .cartas é usando os seus filhos e chamando o parentNode
-    // let elemento = document.querySelectorAll(".carta");
-
-    // for(let i = 0; i < elemento.length; i++){
-    //     elemento[i].parentNode.removeChild(elemento[i]);
-    // }
-
-}
-
-// Função usada para validar a quantidade de cartas
-// O jogo só funcionará com número de cartas pares entre, 4 e 14 inclusos
-function validarQtdadecartas(){
-    while ((numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
-        numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas vocês quer jogar?"));
-        print((numCartas<4)||(numCartas>14)||((numCartas%2)!=0));
-    }
-}
-
-// Função usada para gerar um array contendo pares das cartas do jogo 
-// aleatoriamente em um array :cartasEmJogo:
-function geraCartasAleatorias(){
-    // Algoritmo de embaralhamento de Fisher-Yates
-    let list = [];
-    for(let i=0; i<(numCartas/2); i++){
-        list.push(i);
+    for (let index = shuffledItems.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffledItems[index], shuffledItems[randomIndex]] = [
+            shuffledItems[randomIndex],
+            shuffledItems[index]
+        ];
     }
 
-    let randomNumber;
-    let tmp;
-    for (let i = list.length; i;) {
-        randomNumber = Math.random() * i-- | 0;
-        tmp = list[randomNumber];
-        // troca o número aleatório pelo atual
-        list[randomNumber] = list[i];
-        // troca o atual pelo aleatório
-        list[i] = tmp;
-        cartasEmJogo.push(cartas[list[i]]);
-    } 
-
-    for (let i = list.length; i;) {
-        randomNumber = Math.random() * i-- | 0;
-        tmp = list[randomNumber];
-        // troca o número aleatório pelo atual
-        list[randomNumber] = list[i];
-        // troca o atual pelo aleatório
-        list[i] = tmp;
-        cartasEmJogo.push(cartas[list[i]]);
-    } 
+    return shuffledItems;
 }
 
-// Função para criar a div que será renderizada na tela com as imagesn da carta 
-function renderizarCarta(caminhoImg){
-    const div = `
-    <div class="carta" data-identifier="card" onclick="selecionarCarta(this)">
-        <div class="frente face" data-identifier="back-face">
+function createDeck(cardCount) {
+    const selectedParrots = parrots.slice(0, cardCount / 2);
+    return shuffle(selectedParrots.flatMap((parrot) => [parrot, parrot]));
+}
+
+function createCard(parrot, index) {
+    const card = document.createElement("button");
+    card.className = "carta";
+    card.type = "button";
+    card.dataset.parrot = parrot.id;
+    card.dataset.cardIndex = String(index);
+    card.setAttribute("aria-label", "Carta virada para baixo");
+    card.innerHTML = `
+        <span class="face face--cover" aria-hidden="true">
             <img src="img/front.png" alt="">
-        </div>
-        <div class="verso face" data-identifier="front-face">
-            <img src=${caminhoImg} alt="">
-        </div>
-    </div>
+        </span>
+        <span class="face face--parrot" aria-hidden="true">
+            <img src="${parrot.image}" alt="">
+        </span>
     `;
-    return div;
-    
+    card.addEventListener("click", () => selectCard(card, parrot.label));
+
+    return card;
 }
 
-// Função usada para virar a carta deixando o conteúdo da carta fora de vista
-function desvirar(cartaClicada){
-    cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
-    cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
+function updateScoreboard() {
+    movesElement.textContent = String(moves);
+    clockElement.textContent = `${elapsedSeconds}s`;
 }
 
-function atualizarQtdadeJogadas(){
-    let elemento = document.querySelector(".qtdade-jogadas");
-    elemento.innerHTML = qtdadeJogadas;
+function stopTimer() {
+    window.clearInterval(timerId);
+    timerId = null;
 }
 
-// Função usada para tratar o clique nas cartas
-function selecionarCarta(cartaClicada) {
-    if(clicouDuasCartas == false){
-        if(primeiraCarta === null) {
-            primeiraCarta = cartaClicada;
-            qtdadeJogadas+=1;
-            atualizarQtdadeJogadas();
-            cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
-            cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
-        } else {
-            cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
-            cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
-            segundaCarta = cartaClicada;
-            qtdadeJogadas+=1;
-            atualizarQtdadeJogadas();
-            clicouDuasCartas = true;
+function startTimer() {
+    stopTimer();
+    timerId = window.setInterval(() => {
+        elapsedSeconds += 1;
+        updateScoreboard();
+    }, 1000);
+}
 
-            setTimeout(validarPar, 1000);
+function resetTurn() {
+    firstCard = null;
+    secondCard = null;
+    isBoardLocked = false;
+}
+
+function finishGame() {
+    stopTimer();
+    statusElement.textContent = "Parabéns! Todos os pares foram encontrados.";
+    finalScoreElement.textContent = `Você concluiu a partida em ${moves} jogadas e ${elapsedSeconds} segundos.`;
+    endGameElement.hidden = false;
+}
+
+function resolveTurn() {
+    const isMatch = firstCard.dataset.parrot === secondCard.dataset.parrot;
+
+    if (isMatch) {
+        firstCard.classList.add("is-matched");
+        secondCard.classList.add("is-matched");
+        firstCard.setAttribute("aria-label", "Par encontrado");
+        secondCard.setAttribute("aria-label", "Par encontrado");
+        matchedPairs += 1;
+        statusElement.textContent = "Boa! Você encontrou um par.";
+
+        if (matchedPairs === Number(cardCountSelect.value) / 2) {
+            finishGame();
         }
+    } else {
+        firstCard.classList.remove("is-flipped");
+        secondCard.classList.remove("is-flipped");
+        firstCard.setAttribute("aria-label", "Carta virada para baixo");
+        secondCard.setAttribute("aria-label", "Carta virada para baixo");
+        statusElement.textContent = "Ainda não foi dessa vez. Tente outro par.";
     }
+
+    resetTurn();
 }
 
-// Função usada para validar se o par de cartas selecionadas são iguais ou não
-// bem como para encerra o jogo
-function validarPar(){
-    if (primeiraCarta.isEqualNode(segundaCarta)){
-        primeiraCarta = null;
-        segundaCarta = null;
-        qtdadeParesAbertos += 1;
-        if(qtdadeParesAbertos == (numCartas/2)){
-            alert("Você ganhou em " + qtdadeJogadas + " jogadas!");
-            let novoJogo = prompt("Quer começar um novo jogo (sim/não)?");
-            if (novoJogo == "sim"){
-                limparVariaveis();
-                numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
-                iniciarJogo();
-            }else{
-                limparVariaveis();
-                qtdadeJogadas = 0;
-                atualizarQtdadeJogadas();
-                let elemento = document.querySelector(".fim-jogo");
-                elemento.innerHTML = "FIM DE JOGO!";
-            }
-        }
+function selectCard(card, parrotLabel) {
+    const isUnavailable = isBoardLocked
+        || card === firstCard
+        || card.classList.contains("is-matched");
 
-    }else{
-        desvirar(primeiraCarta);    
-        desvirar(segundaCarta);
-        primeiraCarta = null;
-        segundaCarta = null;
+    if (isUnavailable) {
+        return;
     }
-    clicouDuasCartas = false;
-}
 
-// Função para montar as cartas do jogo na tela
-function montarJogo(){
-    let elemento = document.querySelector(".cartas");
-    for (let i=0; i<numCartas; i++){
-        const carta = cartasEmJogo[i];
-        const aux = renderizarCarta(carta.nome);
-        elemento.innerHTML += aux;
+    card.classList.add("is-flipped");
+    card.setAttribute("aria-label", parrotLabel);
+    moves += 1;
+    updateScoreboard();
+
+    if (!firstCard) {
+        firstCard = card;
+        statusElement.textContent = "Agora escolha a segunda carta.";
+        return;
     }
+
+    secondCard = card;
+    isBoardLocked = true;
+    window.setTimeout(resolveTurn, 700);
 }
 
-
-// Variáveis e função para fazer contegem do tempo de jogo
-const relogio = document.querySelector(".relogio");
-let intervalo = null;
-let timer = 0;
-
-function aumentarContagem(){    
-    relogio.innerHTML = " " + timer + " segundos";
-    timer+=1;
+function startGame(cardCount) {
+    stopTimer();
+    resetTurn();
+    moves = 0;
+    matchedPairs = 0;
+    elapsedSeconds = 0;
+    endGameElement.hidden = true;
+    statusElement.textContent = "Vire duas cartas para encontrar um par.";
+    board.style.setProperty("--board-columns", String(cardCount / 2));
+    board.replaceChildren(...createDeck(cardCount).map(createCard));
+    updateScoreboard();
+    startTimer();
 }
 
-intervalo = setInterval(aumentarContagem, 1000);
-console.log(intervalo);
+gameForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    startGame(Number(cardCountSelect.value));
+});
+
+playAgainButton.addEventListener("click", () => {
+    startGame(Number(cardCountSelect.value));
+});
+
+startGame(Number(cardCountSelect.value));
