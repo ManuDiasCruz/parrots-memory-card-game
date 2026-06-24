@@ -1,11 +1,22 @@
+/* Color palette requested by the client: white background, light green
+   accents/cards and black text only. Defined as CSS variables so the
+   palette stays consistent across the whole UI. */
+:root{
+    --white: #ffffff;
+    --light-green: #a7e9af;
+    --light-green-border: #8fd99a;
+    --light-green-soft: #d7f5db;
+    --black: #000000;
+}
+
 body{
-    background: #EEF9BF;
+    background: var(--white);
     margin: 0 auto;
     font-family: "Roboto", sans-serif;
     font-style: normal;
     font-weight: bold;
     text-align: center;
-    color: #75B79E;    
+    color: var(--black);
 }
 
 h1{
@@ -26,8 +37,8 @@ p{
     font-size: 20px;
 }
 
-span{    
-    color: gray;
+span{
+    color: var(--black);
 }
 
 main{
@@ -47,8 +58,8 @@ main{
     margin-left: 34px;
     margin-bottom: 34px;
     
-    background: #A7E9AF;
-    border: 1px solid #99CEA8;
+    background: var(--light-green);
+    border: 1px solid var(--light-green-border);
     box-sizing: border-box;
     border-radius: 5px;
     box-shadow: 1px 1px 1px rgba(0,0,0,.3);
@@ -59,7 +70,7 @@ main{
 }
 
 .face{
-    background-color: #A7E9AF;
+    background-color: var(--light-green);
     border-radius: 10px;
     display: flex;
     align-items: center;
