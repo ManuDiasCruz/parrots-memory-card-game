@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description"
+        content="Parrot Card Game — jogo da memória responsivo com paleta em branco, verde claro e preto.">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,23 +16,54 @@
         rel="stylesheet">
 
     <!-- CSS imports -->
-    <link rel="stylesheet" href="css\style.css">
+    <link rel="stylesheet" href="css/style.css">
 
     <!-- Page title -->
     <title>🦜 Parrot Card Game 🦜</title>
 </head>
 <body>
-    <h1>PARROT CARD GAME</h1>
-    <nav>
-        <p>Jogadas: <span class="qtdade-jogadas"></span></p>
-        <p>🕗<span class="relogio"></span></p>
-    </nav>
+    <header class="topo">
+        <h1>PARROT CARD GAME</h1>
+        <nav aria-label="Placar do jogo">
+            <p class="stat">Jogadas: <span class="qtdade-jogadas">0</span></p>
+            <p class="stat">🕗 <span class="relogio">0 segundos</span></p>
+            <button type="button" class="btn btn--ghost reiniciar" hidden>Reiniciar</button>
+        </nav>
+    </header>
+
     <main>
-        <div class="cartas">
-        </div>
-        <div class="fim-jogo"></div>       
+        <div class="cartas" aria-label="Tabuleiro de cartas"></div>
     </main>
+
+    <!-- Start screen: pick how many cards to play with (replaces window.prompt) -->
+    <div class="overlay" id="tela-inicial" role="dialog" aria-modal="true" aria-labelledby="titulo-inicial">
+        <div class="panel">
+            <h2 id="titulo-inicial">🦜 Jogo da Memória</h2>
+            <p>Encontre todos os pares de papagaios. Escolha com quantas cartas quer jogar:</p>
+            <div class="options" role="group" aria-label="Quantidade de cartas">
+                <button type="button" class="btn option" data-cards="4">4</button>
+                <button type="button" class="btn option" data-cards="6">6</button>
+                <button type="button" class="btn option" data-cards="8">8</button>
+                <button type="button" class="btn option" data-cards="10">10</button>
+                <button type="button" class="btn option" data-cards="12">12</button>
+                <button type="button" class="btn option" data-cards="14">14</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Win screen: shows the result and offers a new game (replaces alert/prompt) -->
+    <div class="overlay" id="tela-fim" role="dialog" aria-modal="true" aria-labelledby="titulo-fim" hidden>
+        <div class="panel">
+            <h2 id="titulo-fim">🎉 Você venceu!</h2>
+            <p class="resultado"></p>
+            <button type="button" class="btn jogar-novamente">Jogar novamente</button>
+        </div>
+    </div>
+
+    <noscript>
+        <p style="margin: 24px;">Este jogo precisa de JavaScript ativado para funcionar.</p>
+    </noscript>
+
     <script src="src/script.js"></script>
-    
 </body>
 </html>
