@@ -32,7 +32,7 @@ let contador = 0;
 
 // Prende o usuário até digitar um número de cartas dentro das restrições do jogo
 // (entre 4 e 14 cartas, sendo um número par)
-let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
+let numCartas = parseInt(prompt("Com quantas cartas você quer jogar?"));
 
 // Chamada a função iniciarJogo() para iniciar o jogo
 iniciarJogo();
@@ -42,6 +42,7 @@ function iniciarJogo(){
     validarQtdadecartas();
     geraCartasAleatorias();
     montarJogo();
+    atualizarQtdadeJogadas();
 }
 
 // Função usada para limpar as variáveis globais
@@ -56,11 +57,11 @@ function limparVariaveis(){
 
     contador = 0;
 
-    intervalo = null;
     timer = 0;
+    relogio.textContent = "0 segundos";
 
     let elemento = document.querySelector(".cartas");
-    elemento.innerHTML ="";
+    elemento.innerHTML = "";
     // // Outra maneira de limpar a div cuja class é .cartas é usando os seus filhos e chamando o parentNode
     // let elemento = document.querySelectorAll(".carta");
 
@@ -74,8 +75,7 @@ function limparVariaveis(){
 // O jogo só funcionará com número de cartas pares entre, 4 e 14 inclusos
 function validarQtdadecartas(){
     while ((numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
-        numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas vocês quer jogar?"));
-        print((numCartas<4)||(numCartas>14)||((numCartas%2)!=0));
+        numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas você quer jogar?"));
     }
 }
 
@@ -116,10 +116,10 @@ function renderizarCarta(caminhoImg){
     const div = `
     <div class="carta" data-identifier="card" onclick="selecionarCarta(this)">
         <div class="frente face" data-identifier="back-face">
-            <img src="img/front.png" alt="">
+            <img src="img/front.png" alt="Carta virada para baixo">
         </div>
         <div class="verso face" data-identifier="front-face">
-            <img src=${caminhoImg} alt="">
+            <img src="${caminhoImg}" alt="Carta de papagaio">
         </div>
     </div>
     `;
@@ -135,7 +135,7 @@ function desvirar(cartaClicada){
 
 function atualizarQtdadeJogadas(){
     let elemento = document.querySelector(".qtdade-jogadas");
-    elemento.innerHTML = qtdadeJogadas;
+    elemento.textContent = qtdadeJogadas;
 }
 
 // Função usada para tratar o clique nas cartas
@@ -148,6 +148,9 @@ function selecionarCarta(cartaClicada) {
             cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
             cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
         } else {
+            if(cartaClicada === primeiraCarta) {
+                return;
+            }
             cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
             cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
             segundaCarta = cartaClicada;
@@ -172,14 +175,16 @@ function validarPar(){
             let novoJogo = prompt("Quer começar um novo jogo (sim/não)?");
             if (novoJogo == "sim"){
                 limparVariaveis();
-                numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
+                numCartas = parseInt(prompt("Com quantas cartas você quer jogar?"));
                 iniciarJogo();
             }else{
                 limparVariaveis();
                 qtdadeJogadas = 0;
                 atualizarQtdadeJogadas();
+                clearInterval(intervalo);
+                intervalo = null;
                 let elemento = document.querySelector(".fim-jogo");
-                elemento.innerHTML = "FIM DE JOGO!";
+                elemento.textContent = "FIM DE JOGO!";
             }
         }
 
@@ -209,9 +214,8 @@ let intervalo = null;
 let timer = 0;
 
 function aumentarContagem(){    
-    relogio.innerHTML = " " + timer + " segundos";
     timer+=1;
+    relogio.textContent = timer + " segundos";
 }
 
 intervalo = setInterval(aumentarContagem, 1000);
-console.log(intervalo);
