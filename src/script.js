@@ -28,23 +28,47 @@ let qtdadeJogadas = 0;
 let qtdadeParesAbertos = 0;
 let clicouDuasCartas = false;
 
-let contador = 0;
+// Quantidade de cartas escolhida pelo jogador na tela inicial
+let numCartas = 0;
 
-// Prende o usuário até digitar um número de cartas dentro das restrições do jogo
-// (entre 4 e 14 cartas, sendo um número par)
-let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
+// Variáveis usadas para a contagem do tempo de jogo
+let intervalo = null;
+let timer = 0;
 
-// Chamada a função iniciarJogo() para iniciar o jogo
-iniciarJogo();
+// Referências aos elementos da interface
+const elCartas = document.querySelector(".cartas");
+const elJogadas = document.querySelector(".qtdade-jogadas");
+const relogio = document.querySelector(".relogio");
+const overlayInicio = document.getElementById("overlay-inicio");
+const overlayFim = document.getElementById("overlay-fim");
 
-// Função usada para iniciar um novo jogo
-function iniciarJogo(){
-    validarQtdadecartas();
+// A tela inicial substitui o antigo prompt() bloqueante: o jogador escolhe
+// a quantidade de cartas clicando em um dos botões (sempre um número par
+// válido entre 4 e 14), o que dispensa a validação manual antiga.
+document.querySelectorAll("[data-cartas]").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+        iniciarJogo(parseInt(botao.dataset.cartas, 10));
+    });
+});
+
+// Botão "Jogar novamente" da tela de fim de jogo: volta para a tela inicial
+document.getElementById("btn-jogar-novamente").addEventListener("click", function () {
+    overlayFim.hidden = true;
+    overlayInicio.hidden = false;
+});
+
+// Função usada para iniciar um novo jogo com a quantidade de cartas escolhida
+function iniciarJogo(quantidade){
+    numCartas = quantidade;
+    limparVariaveis();
     geraCartasAleatorias();
     montarJogo();
+    overlayInicio.hidden = true;
+    overlayFim.hidden = true;
+    iniciarRelogio();
 }
 
-// Função usada para limpar as variáveis globais
+// Função usada para limpar as variáveis globais e o tabuleiro
 function limparVariaveis(){
     cartasEmJogo = [];
     primeiraCarta = null;
@@ -54,32 +78,15 @@ function limparVariaveis(){
     qtdadeParesAbertos = 0;
     clicouDuasCartas = false;
 
-    contador = 0;
-
-    intervalo = null;
+    pararRelogio();
     timer = 0;
 
-    let elemento = document.querySelector(".cartas");
-    elemento.innerHTML ="";
-    // // Outra maneira de limpar a div cuja class é .cartas é usando os seus filhos e chamando o parentNode
-    // let elemento = document.querySelectorAll(".carta");
-
-    // for(let i = 0; i < elemento.length; i++){
-    //     elemento[i].parentNode.removeChild(elemento[i]);
-    // }
-
+    elCartas.innerHTML = "";
+    atualizarQtdadeJogadas();
+    relogio.textContent = "0 segundos";
 }
 
-// Função usada para validar a quantidade de cartas
-// O jogo só funcionará com número de cartas pares entre, 4 e 14 inclusos
-function validarQtdadecartas(){
-    while ((numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
-        numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas vocês quer jogar?"));
-        print((numCartas<4)||(numCartas>14)||((numCartas%2)!=0));
-    }
-}
-
-// Função usada para gerar um array contendo pares das cartas do jogo 
+// Função usada para gerar um array contendo pares das cartas do jogo
 // aleatoriamente em um array :cartasEmJogo:
 function geraCartasAleatorias(){
     // Algoritmo de embaralhamento de Fisher-Yates
@@ -98,7 +105,7 @@ function geraCartasAleatorias(){
         // troca o atual pelo aleatório
         list[i] = tmp;
         cartasEmJogo.push(cartas[list[i]]);
-    } 
+    }
 
     for (let i = list.length; i;) {
         randomNumber = Math.random() * i-- | 0;
@@ -108,10 +115,10 @@ function geraCartasAleatorias(){
         // troca o atual pelo aleatório
         list[i] = tmp;
         cartasEmJogo.push(cartas[list[i]]);
-    } 
+    }
 }
 
-// Função para criar a div que será renderizada na tela com as imagesn da carta 
+// Função para criar a div que será renderizada na tela com as imagesn da carta
 function renderizarCarta(caminhoImg){
     const div = `
     <div class="carta" data-identifier="card" onclick="selecionarCarta(this)">
@@ -124,7 +131,7 @@ function renderizarCarta(caminhoImg){
     </div>
     `;
     return div;
-    
+
 }
 
 // Função usada para virar a carta deixando o conteúdo da carta fora de vista
@@ -134,8 +141,7 @@ function desvirar(cartaClicada){
 }
 
 function atualizarQtdadeJogadas(){
-    let elemento = document.querySelector(".qtdade-jogadas");
-    elemento.innerHTML = qtdadeJogadas;
+    elJogadas.textContent = qtdadeJogadas;
 }
 
 // Função usada para tratar o clique nas cartas
@@ -168,23 +174,11 @@ function validarPar(){
         segundaCarta = null;
         qtdadeParesAbertos += 1;
         if(qtdadeParesAbertos == (numCartas/2)){
-            alert("Você ganhou em " + qtdadeJogadas + " jogadas!");
-            let novoJogo = prompt("Quer começar um novo jogo (sim/não)?");
-            if (novoJogo == "sim"){
-                limparVariaveis();
-                numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
-                iniciarJogo();
-            }else{
-                limparVariaveis();
-                qtdadeJogadas = 0;
-                atualizarQtdadeJogadas();
-                let elemento = document.querySelector(".fim-jogo");
-                elemento.innerHTML = "FIM DE JOGO!";
-            }
+            finalizarJogo();
         }
 
     }else{
-        desvirar(primeiraCarta);    
+        desvirar(primeiraCarta);
         desvirar(segundaCarta);
         primeiraCarta = null;
         segundaCarta = null;
@@ -192,26 +186,39 @@ function validarPar(){
     clicouDuasCartas = false;
 }
 
+// Função usada para encerrar o jogo e exibir a tela de fim de jogo com as
+// estatísticas da partida (substitui o antigo alert()/prompt()).
+function finalizarJogo(){
+    pararRelogio();
+    document.querySelector(".fim-jogadas").textContent = qtdadeJogadas;
+    document.querySelector(".fim-tempo").textContent = timer;
+    overlayFim.hidden = false;
+}
+
 // Função para montar as cartas do jogo na tela
 function montarJogo(){
-    let elemento = document.querySelector(".cartas");
+    let html = "";
     for (let i=0; i<numCartas; i++){
         const carta = cartasEmJogo[i];
-        const aux = renderizarCarta(carta.nome);
-        elemento.innerHTML += aux;
+        html += renderizarCarta(carta.nome);
+    }
+    elCartas.innerHTML = html;
+}
+
+// Funções para controlar a contagem do tempo de jogo
+function iniciarRelogio(){
+    pararRelogio();
+    timer = 0;
+    relogio.textContent = "0 segundos";
+    intervalo = setInterval(function () {
+        timer += 1;
+        relogio.textContent = timer + " segundos";
+    }, 1000);
+}
+
+function pararRelogio(){
+    if (intervalo !== null){
+        clearInterval(intervalo);
+        intervalo = null;
     }
 }
-
-
-// Variáveis e função para fazer contegem do tempo de jogo
-const relogio = document.querySelector(".relogio");
-let intervalo = null;
-let timer = 0;
-
-function aumentarContagem(){    
-    relogio.innerHTML = " " + timer + " segundos";
-    timer+=1;
-}
-
-intervalo = setInterval(aumentarContagem, 1000);
-console.log(intervalo);
