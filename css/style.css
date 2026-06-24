@@ -1,77 +1,151 @@
-body{
-    background: #EEF9BF;
-    margin: 0 auto;
-    font-family: "Roboto", sans-serif;
-    font-style: normal;
-    font-weight: bold;
+/* ===========================================================================
+   Parrot Card Game — stylesheet
+   ---------------------------------------------------------------------------
+   Colour palette (per client request): WHITE background, LIGHT GREEN accents
+   and BLACK text. The palette is declared once as CSS custom properties so the
+   whole UI stays consistent and is easy to maintain.
+
+   Layout is mobile-first and fluid (clamp() + flexbox), so the board, header
+   and dialogs adapt smoothly from small phones up to large desktops.
+   =========================================================================== */
+
+:root {
+    /* Colour palette */
+    --white: #ffffff;            /* page / revealed-card background          */
+    --light-green: #a7e9af;      /* primary accent (cards, buttons)          */
+    --light-green-soft: #e4f7e7; /* subtle accent surfaces / hover           */
+    --ink: #1a1a1a;              /* black text                               */
+    --line: rgba(0, 0, 0, 0.12); /* hairline borders (black based)           */
+    --shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+
+    /* Sizing tokens */
+    --card-w: clamp(70px, 19vw, 116px); /* fluid card width                  */
+    --card-ratio: 117 / 146;            /* keep original card proportions     */
+    --gap: clamp(10px, 2.6vw, 26px);    /* fluid gap between cards            */
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--white);
+    color: var(--ink);
+    font-family: "Roboto", system-ui, -apple-system, sans-serif;
+    font-weight: 700;
     text-align: center;
-    color: #75B79E;    
+    overflow-x: hidden;
 }
 
-h1{
-    font-size: 56px;
-    letter-spacing: -0.004em;
-    margin-top: 40px;
-    margin-bottom: 25px;
+/* ----------------------------- Header / score ---------------------------- */
+.topo {
+    padding: clamp(20px, 4vw, 40px) 16px 0;
 }
 
-nav{
-    margin-bottom: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
+h1 {
+    margin: 0 0 18px;
+    font-family: "Encode Sans", "Roboto", sans-serif;
+    font-size: clamp(28px, 7vw, 56px);
+    letter-spacing: -0.01em;
+    color: var(--ink);
 }
 
-p{
-    font-size: 20px;
-}
-
-span{    
-    color: gray;
-}
-
-main{
-    margin: auto 116px;
-}
-
-.cartas{
+nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: 10px 22px;
+    margin-bottom: clamp(18px, 4vw, 34px);
 }
 
-.carta{
-    width: 117px;
-    height: 146px;
-    margin-left: 34px;
-    margin-bottom: 34px;
-    
-    background: #A7E9AF;
-    border: 1px solid #99CEA8;
-    box-sizing: border-box;
-    border-radius: 5px;
-    box-shadow: 1px 1px 1px rgba(0,0,0,.3);
+.stat {
+    margin: 0;
+    font-size: clamp(15px, 3.5vw, 20px);
+    background: var(--light-green-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 16px;
+}
+
+.stat span {
+    color: var(--ink);
+}
+
+/* -------------------------------- Board ---------------------------------- */
+main {
+    padding-bottom: 40px;
+}
+
+.cartas {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: var(--gap);
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.carta {
     position: relative;
+    width: var(--card-w);
+    aspect-ratio: var(--card-ratio);
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-.face{
-    background-color: #A7E9AF;
-    border-radius: 10px;
+.carta:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+/* A solved pair fades back so the player can see what is already matched. */
+.carta.acertou {
+    opacity: 0.55;
+    transform: scale(0.96);
+    cursor: default;
+}
+
+.face {
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: absolute;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--light-green);
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
     backface-visibility: hidden;
-    transition: all .5s;
-    transform-style: preserve-3d;   
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
 }
 
-.verso{
-    transform: rotateY(180deg);    
+/* Card back (shown face-down) keeps the green theme. */
+.frente {
+    background: var(--light-green);
+}
+
+/* Revealed parrot sits on white so the artwork stays crisp and on-palette. */
+.verso {
+    background: var(--white);
+    transform: rotateY(180deg);
+}
+
+.face img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
 }
 
 .face-verso-virada {
@@ -82,27 +156,105 @@ main{
     transform: rotateY(-180deg);
 }
 
-
-img{
-    width: 100px;
-    height: 100px;
+/* ------------------------ Dialogs (start / win) -------------------------- */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(2px);
 }
 
-@media (max-width: 335px) {
-    h1{
-        font-size: 36px;
-    }
+.overlay[hidden] {
+    display: none;
+}
 
-    main{
-        margin: auto 0px;
-    }
+.panel {
+    width: 100%;
+    max-width: 440px;
+    background: var(--white);
+    border: 3px solid var(--light-green);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: clamp(24px, 5vw, 40px);
+}
 
-    .cartas{
-        display: flex;
-        flex-direction: column;
-    }
+.panel h2 {
+    margin: 0 0 10px;
+    font-size: clamp(22px, 5vw, 30px);
+    color: var(--ink);
+}
 
-    .carta{
-        margin: 34px auto;
+.panel p {
+    margin: 0 0 22px;
+    font-weight: 400;
+    font-size: clamp(15px, 3.6vw, 18px);
+    line-height: 1.5;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+/* -------------------------------- Buttons -------------------------------- */
+.btn {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(16px, 4vw, 18px);
+    color: var(--ink);
+    background: var(--light-green);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 14px 18px;
+    min-height: 48px; /* comfortable touch target on mobile */
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.btn:active {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
+
+.btn:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.option {
+    font-size: clamp(18px, 5vw, 22px);
+}
+
+/* Secondary / outline button (e.g. "Reiniciar") stays on-palette. */
+.btn--ghost {
+    background: var(--white);
+    border-color: var(--light-green);
+}
+
+.jogar-novamente {
+    width: 100%;
+}
+
+/* ----------------------------- Preferences ------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+@media (min-width: 700px) {
+    nav {
+        gap: 10px 30px;
     }
 }
