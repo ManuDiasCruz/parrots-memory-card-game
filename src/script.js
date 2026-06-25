@@ -30,6 +30,10 @@ let clicouDuasCartas = false;
 
 let contador = 0;
 
+// Quantidade padrão de cartas usada quando o jogador cancela o prompt
+// ou após várias tentativas inválidas (evita travar o jogo).
+const PADRAO_CARTAS = 12;
+
 // Prende o usuário até digitar um número de cartas dentro das restrições do jogo
 // (entre 4 e 14 cartas, sendo um número par)
 let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
@@ -73,9 +77,16 @@ function limparVariaveis(){
 // Função usada para validar a quantidade de cartas
 // O jogo só funcionará com número de cartas pares entre, 4 e 14 inclusos
 function validarQtdadecartas(){
-    while ((numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
+    let tentativas = 0;
+    while ((isNaN(numCartas))||(numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
+        // Após algumas tentativas inválidas (ou cancelamento do prompt),
+        // assume a quantidade padrão para o jogo nunca ficar travado.
+        if (tentativas >= 3){
+            numCartas = PADRAO_CARTAS;
+            break;
+        }
         numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas vocês quer jogar?"));
-        print((numCartas<4)||(numCartas>14)||((numCartas%2)!=0));
+        tentativas++;
     }
 }
 
