@@ -1,77 +1,112 @@
-body{
-    background: #EEF9BF;
+/* ============================================================
+   Parrot Card Game — Theme
+   Client palette: white background, light green accents,
+   black font. Responsive layout for mobile + desktop.
+   ============================================================ */
+
+:root {
+    --color-bg: #ffffff;          /* white background            */
+    --color-accent: #a7e9af;      /* light green                 */
+    --color-accent-dark: #8fd99a; /* light green (slightly darker for borders) */
+    --color-text: #000000;        /* black font                  */
+    --color-text-muted: #333333;  /* dark grey for secondary text */
+
+    --card-size: 120px;           /* base card width (scales down on mobile) */
+    --card-gap: 18px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--color-bg);
     margin: 0 auto;
+    padding: 0 16px 40px;
     font-family: "Roboto", sans-serif;
     font-style: normal;
     font-weight: bold;
     text-align: center;
-    color: #75B79E;    
+    color: var(--color-text);
+    overflow-x: hidden;
 }
 
-h1{
-    font-size: 56px;
+h1 {
+    font-size: clamp(26px, 7vw, 56px);
     letter-spacing: -0.004em;
-    margin-top: 40px;
-    margin-bottom: 25px;
+    margin-top: 32px;
+    margin-bottom: 24px;
+    color: var(--color-text);
+    overflow-wrap: break-word;
 }
 
-nav{
+nav {
     margin-bottom: 30px;
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
     justify-content: space-around;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
-p{
-    font-size: 20px;
+p {
+    font-size: clamp(16px, 4vw, 20px);
+    color: var(--color-text);
 }
 
-span{    
-    color: gray;
+/* Stats values (moves / timer) */
+span {
+    color: var(--color-text-muted);
 }
 
-main{
-    margin: auto 116px;
+main {
+    margin: 0 auto;
+    max-width: 960px;
 }
 
-.cartas{
+/* Responsive card grid — wraps and centers naturally on any width */
+.cartas {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: var(--card-gap);
 }
 
-.carta{
-    width: 117px;
-    height: 146px;
-    margin-left: 34px;
-    margin-bottom: 34px;
-    
-    background: #A7E9AF;
-    border: 1px solid #99CEA8;
-    box-sizing: border-box;
-    border-radius: 5px;
-    box-shadow: 1px 1px 1px rgba(0,0,0,.3);
+.carta {
+    width: var(--card-size);
+    height: calc(var(--card-size) * 1.25);
+
+    background: var(--color-accent);
+    border: 1px solid var(--color-accent-dark);
+    border-radius: 8px;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, .25);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    cursor: pointer;
 }
 
-.face{
-    background-color: #A7E9AF;
-    border-radius: 10px;
+.face {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-accent);
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: absolute;
     backface-visibility: hidden;
     transition: all .5s;
-    transform-style: preserve-3d;   
+    transform-style: preserve-3d;
 }
 
-.verso{
-    transform: rotateY(180deg);    
+.verso {
+    transform: rotateY(180deg);
 }
 
 .face-verso-virada {
@@ -82,27 +117,51 @@ main{
     transform: rotateY(-180deg);
 }
 
-
-img{
-    width: 100px;
-    height: 100px;
+img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
 }
 
-@media (max-width: 335px) {
-    h1{
-        font-size: 36px;
+.fim-jogo {
+    margin-top: 24px;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--color-text);
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 768px) {
+    :root {
+        --card-size: 100px;
+        --card-gap: 14px;
+    }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 480px) {
+    :root {
+        --card-size: 78px;
+        --card-gap: 10px;
     }
 
-    main{
-        margin: auto 0px;
+    body {
+        padding: 0 10px 32px;
     }
 
-    .cartas{
-        display: flex;
-        flex-direction: column;
+    h1 {
+        margin-top: 20px;
     }
 
-    .carta{
-        margin: 34px auto;
+    nav {
+        justify-content: center;
+        gap: 8px 24px;
+    }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 320px) {
+    :root {
+        --card-size: 72px;
+        --card-gap: 10px;
     }
 }
