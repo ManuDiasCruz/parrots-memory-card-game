@@ -1,77 +1,112 @@
-body{
-    background: #EEF9BF;
-    margin: 0 auto;
+/* ------------------------------------------------------------------
+   Parrot Card Game — theme & layout
+   Palette (per client request): white background, light-green accents,
+   black font. All colours are driven by the CSS variables below so the
+   theme stays consistent across every component.
+------------------------------------------------------------------ */
+:root {
+    --white: #ffffff;
+    --light-green: #a7e9af;        /* card faces / accents            */
+    --light-green-soft: #e3f6e5;   /* subtle surfaces                 */
+    --light-green-border: #8bd69a; /* card borders                    */
+    --black: #000000;              /* all text                        */
+    --shadow: rgba(0, 0, 0, 0.18);
+
+    /* Card size scales with the viewport but stays within sane bounds */
+    --card-size: clamp(80px, 20vw, 120px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--white);
+    margin: 0;
+    min-height: 100vh;
+    padding: 0 16px 48px;
     font-family: "Roboto", sans-serif;
     font-style: normal;
     font-weight: bold;
     text-align: center;
-    color: #75B79E;    
+    color: var(--black);
 }
 
-h1{
-    font-size: 56px;
+h1 {
+    /* Fluid heading: small on phones, large on desktop */
+    font-size: clamp(28px, 7vw, 56px);
     letter-spacing: -0.004em;
-    margin-top: 40px;
-    margin-bottom: 25px;
+    margin: 32px 0 24px;
+    color: var(--black);
 }
 
-nav{
-    margin-bottom: 30px;
+nav {
+    margin: 0 auto 30px;
+    max-width: 600px;
     display: flex;
     align-items: center;
     justify-content: space-around;
+    flex-wrap: wrap;       /* stat items wrap instead of overflowing  */
+    gap: 8px 24px;
 }
 
-p{
-    font-size: 20px;
+p {
+    font-size: clamp(16px, 4vw, 20px);
+    margin: 4px 0;
 }
 
-span{    
-    color: gray;
+/* Counters/clock share the same black font as the rest of the UI */
+span {
+    color: var(--black);
 }
 
-main{
-    margin: auto 116px;
+main {
+    margin: 0 auto;
+    max-width: 920px;
 }
 
-.cartas{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+/* Responsive board: auto-fitting grid keeps the cards centred and
+   reflows from many columns (desktop) down to one column (phones)
+   without any hard-coded per-device rules. */
+.cartas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-size), max-content));
     justify-content: center;
+    justify-items: center;
+    gap: clamp(12px, 3vw, 28px);
 }
 
-.carta{
-    width: 117px;
-    height: 146px;
-    margin-left: 34px;
-    margin-bottom: 34px;
-    
-    background: #A7E9AF;
-    border: 1px solid #99CEA8;
-    box-sizing: border-box;
-    border-radius: 5px;
-    box-shadow: 1px 1px 1px rgba(0,0,0,.3);
+.carta {
+    width: var(--card-size);
+    aspect-ratio: 117 / 146;        /* keeps original card proportions */
+    background: var(--light-green);
+    border: 1px solid var(--light-green-border);
+    border-radius: 8px;
+    box-shadow: 1px 2px 4px var(--shadow);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    cursor: pointer;
 }
 
-.face{
-    background-color: #A7E9AF;
-    border-radius: 10px;
+.face {
+    background-color: var(--light-green);
+    border-radius: 8px;
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     position: absolute;
+    inset: 0;
     backface-visibility: hidden;
     transition: all .5s;
-    transform-style: preserve-3d;   
+    transform-style: preserve-3d;
 }
 
-.verso{
-    transform: rotateY(180deg);    
+.verso {
+    transform: rotateY(180deg);
 }
 
 .face-verso-virada {
@@ -82,27 +117,26 @@ main{
     transform: rotateY(-180deg);
 }
 
-
-img{
-    width: 100px;
-    height: 100px;
+img {
+    /* Scale with the card instead of a fixed pixel size */
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
 }
 
-@media (max-width: 335px) {
-    h1{
-        font-size: 36px;
+.fim-jogo {
+    margin-top: 32px;
+    font-size: clamp(22px, 6vw, 36px);
+    color: var(--black);
+}
+
+/* Extra breathing room / smaller cards on very small phones */
+@media (max-width: 480px) {
+    :root {
+        --card-size: clamp(72px, 26vw, 104px);
     }
 
-    main{
-        margin: auto 0px;
-    }
-
-    .cartas{
-        display: flex;
-        flex-direction: column;
-    }
-
-    .carta{
-        margin: 34px auto;
+    nav {
+        justify-content: space-between;
     }
 }
