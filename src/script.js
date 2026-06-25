@@ -30,9 +30,12 @@ let clicouDuasCartas = false;
 
 let contador = 0;
 
-// Prende o usuário até digitar um número de cartas dentro das restrições do jogo
-// (entre 4 e 14 cartas, sendo um número par)
-let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
+// A query string permite compartilhar e testar uma partida específica (ex.: ?cartas=12).
+// Sem ela, o jogo mantém a seleção interativa original.
+const cartasNaUrl = parseInt(new URLSearchParams(window.location.search).get("cartas"));
+let numCartas = Number.isInteger(cartasNaUrl)
+    ? cartasNaUrl
+    : parseInt(prompt("Com quantas cartas vocês quer jogar?"));
 
 // Chamada a função iniciarJogo() para iniciar o jogo
 iniciarJogo();
@@ -75,7 +78,6 @@ function limparVariaveis(){
 function validarQtdadecartas(){
     while ((numCartas<4)||(numCartas>14)||((numCartas%2)!=0)){
         numCartas = parseInt(prompt("Você deve digitar uma quantidade de cartas pares entre 4 e 14, inclusos!\nCom quantas cartas vocês quer jogar?"));
-        print((numCartas<4)||(numCartas>14)||((numCartas%2)!=0));
     }
 }
 
@@ -112,16 +114,16 @@ function geraCartasAleatorias(){
 }
 
 // Função para criar a div que será renderizada na tela com as imagesn da carta 
-function renderizarCarta(caminhoImg){
+function renderizarCarta(caminhoImg, indice){
     const div = `
-    <div class="carta" data-identifier="card" onclick="selecionarCarta(this)">
+    <button class="carta" type="button" data-identifier="card" aria-label="Carta ${indice + 1}, virada para baixo" onclick="selecionarCarta(this)">
         <div class="frente face" data-identifier="back-face">
-            <img src="img/front.png" alt="">
+            <img src="img/front.png" alt="Verso da carta">
         </div>
         <div class="verso face" data-identifier="front-face">
-            <img src=${caminhoImg} alt="">
+            <img src="${caminhoImg}" alt="Ilustração de um papagaio">
         </div>
-    </div>
+    </button>
     `;
     return div;
     
@@ -147,7 +149,7 @@ function selecionarCarta(cartaClicada) {
             atualizarQtdadeJogadas();
             cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
             cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
-        } else {
+        } else if (cartaClicada !== primeiraCarta) {
             cartaClicada.querySelector(".frente").classList.toggle("face-frente-virada");
             cartaClicada.querySelector(".verso").classList.toggle("face-verso-virada");
             segundaCarta = cartaClicada;
@@ -197,7 +199,7 @@ function montarJogo(){
     let elemento = document.querySelector(".cartas");
     for (let i=0; i<numCartas; i++){
         const carta = cartasEmJogo[i];
-        const aux = renderizarCarta(carta.nome);
+        const aux = renderizarCarta(carta.nome, i);
         elemento.innerHTML += aux;
     }
 }
@@ -214,4 +216,3 @@ function aumentarContagem(){
 }
 
 intervalo = setInterval(aumentarContagem, 1000);
-console.log(intervalo);
