@@ -34,9 +34,14 @@ let contador = 0;
 // ou após várias tentativas inválidas (evita travar o jogo).
 const PADRAO_CARTAS = 12;
 
+// Permite definir a quantidade de cartas via parâmetro de URL (?cards=N),
+// útil para testes/capturas de tela e para embutir o jogo sem o prompt
+// bloqueante. Caso não seja informado, pergunta ao jogador normalmente.
+const cartasViaUrl = parseInt(new URLSearchParams(location.search).get("cards"));
+
 // Prende o usuário até digitar um número de cartas dentro das restrições do jogo
 // (entre 4 e 14 cartas, sendo um número par)
-let numCartas = parseInt(prompt("Com quantas cartas vocês quer jogar?"));
+let numCartas = !isNaN(cartasViaUrl) ? cartasViaUrl : parseInt(prompt("Com quantas cartas vocês quer jogar?"));
 
 // Chamada a função iniciarJogo() para iniciar o jogo
 iniciarJogo();
