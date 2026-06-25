@@ -70,7 +70,10 @@ main {
    without any hard-coded per-device rules. */
 .cartas {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--card-size), max-content));
+    /* auto-fit tracks never exceed the container: cards keep their fixed
+       width and stay centred within each 1fr track, so the board reflows
+       from many columns (desktop) to one (phones) without overflow. */
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-size), 1fr));
     justify-content: center;
     justify-items: center;
     gap: clamp(12px, 3vw, 28px);
