@@ -28,14 +28,16 @@ body {
     font-weight: bold;
     text-align: center;
     color: var(--color-text);
+    overflow-x: hidden;
 }
 
 h1 {
-    font-size: clamp(28px, 7vw, 56px);
+    font-size: clamp(26px, 7vw, 56px);
     letter-spacing: -0.004em;
     margin-top: 32px;
     margin-bottom: 24px;
     color: var(--color-text);
+    overflow-wrap: break-word;
 }
 
 nav {
@@ -138,8 +140,8 @@ img {
 /* ---------- Mobile ---------- */
 @media (max-width: 480px) {
     :root {
-        --card-size: 84px;
-        --card-gap: 12px;
+        --card-size: 78px;
+        --card-gap: 10px;
     }
 
     body {
